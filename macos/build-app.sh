@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds UnbloatMyPhone.app and UnbloatMyPhone-mac.zip in mac/build.
+# Builds UnbloatMyPhone.app and UnbloatMyPhone-mac.zip in macos/build.
 #
 #   ./build-app.sh                         this Mac's architecture, ad-hoc signed (local testing)
 #   ARCHS="arm64 x86_64" ./build-app.sh    universal (needs Xcode)

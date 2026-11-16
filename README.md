@@ -134,15 +134,15 @@ The app has no account, no analytics and no server of its own. Besides your phon
 | | |
 |---|---|
 | **Windows and Linux app** | `src/`, C# with Avalonia. Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). |
-| **Mac app** | `mac/`, Swift and SwiftUI, updates with [Sparkle](https://sparkle-project.org). Needs Xcode. Its text comes from `Strings.cs`. |
+| **Mac app** | `macos/`, Swift and SwiftUI, updates with [Sparkle](https://sparkle-project.org). Needs Xcode. Its text comes from `Strings.cs`. |
 | **List of apps** | `shared/catalog.json`, used by both apps and fetched live from `main`. |
-| **Phone helper** | `helper/`, a few lines of Java built into `ump-helper.dex` by `helper/build.sh`. |
+| **Phone helper** | `helper/`, a few lines of Java built into `ump-helper.dex` by `helper/build.sh`. The `.dex` is committed: building it needs the Android SDK, which CI and the other builds don't have. |
 
 ```sh
 dotnet run --project src/UnbloatMyPhone                               # run it (any system)
-dotnet publish src/UnbloatMyPhone -c Release -r win-x64 -o publish    # single Windows exe
+windows/publish.sh                                                    # single Windows exe, in windows/build
 linux/build-appimage.sh                                               # AppImage (on Linux)
-mac/build-app.sh                                                      # Mac app
+macos/build-app.sh                                                    # Mac app
 python3 tools/gen-mac-strings.py                                      # after changing Strings.cs
 dotnet run --project tools/Screenshots -- docs                       # README screenshots (made-up phone)
 ```

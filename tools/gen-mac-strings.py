@@ -10,7 +10,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src/UnbloatMyPhone/Localization/Strings.cs"
-OUT = ROOT / "mac/Resources"
+OUT = ROOT / "macos/Resources"
 
 MAC_ONLY = {
     "en": {
