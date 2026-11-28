@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Smartphone silhouette with subtle speaker pill cutout -->
+  <path fill-rule="evenodd" fill="#FFFFFF"
+        d="M 392 184 L 632 184 C 676 184 712 220 712 264 L 712 760 C 712 804 676 840 632 840
+           L 392 840 C 348 840 312 804 312 760 L 312 264 C 312 220 348 184 392 184 Z
+           M 456 232 L 568 232 C 575 232 581 238 581 245 C 581 252 575 258 568 258
+           L 456 258 C 449 258 443 252 443 245 C 443 238 449 232 456 232 Z"/>
+</svg>
