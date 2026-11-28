@@ -93,10 +93,15 @@
       <DockPanel Margin="22,26,22,20">
         <StackPanel DockPanel.Dock="Top" Spacing="34">
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource SystemAccentColor}">
-              <Path Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
-                    Width="22" Height="22" Stretch="Uniform"
-                    Data="M8 2 H16 A2 2 0 0 1 18 4 V20 A2 2 0 0 1 16 22 H8 A2 2 0 0 1 6 20 V4 A2 2 0 0 1 8 2 Z M9.5 11 L11.5 13 L15 9.5" />
+            <Border Width="38" Height="38" CornerRadius="10" Background="#1AA370">
+              <Viewbox Width="26" Height="26" Stretch="Uniform">
+                <Canvas Width="1024" Height="1024">
+                  <Path Fill="#73FFFFFF"
+                        Data="F0 M 392,184 L 632,184 C 676,184 712,220 712,264 L 712,760 C 712,804 676,840 632,840 L 392,840 C 348,840 312,804 312,760 L 312,264 C 312,220 348,184 392,184 Z M 456,232 L 568,232 C 575,232 581,238 581,245 C 581,252 575,258 568,258 L 456,258 C 449,258 443,252 443,245 C 443,238 449,232 456,232 Z" />
+                  <Path Fill="White"
+                        Data="M 494.4,353.3 Q 513.8,487.0 644.0,506.4 Q 513.8,525.8 494.4,659.5 Q 475.0,525.8 344.8,506.4 Q 475.0,487.0 494.4,353.3 Z M 633.4,360.3 Q 642.2,406.1 688.0,414.9 Q 642.2,423.7 633.4,469.4 Q 624.6,423.7 578.9,414.9 Q 624.6,406.1 633.4,360.3 Z" />
+                </Canvas>
+              </Viewbox>
             </Border>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="UnbloatMyPhone" FontWeight="SemiBold" FontSize="15" />
