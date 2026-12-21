@@ -1,6 +1,15 @@
 {
-  "originHash" : "21eee04f3c6549cc4dd2afda24185360238b8224a632e84c2cef957555300b8e",
+  "originHash" : "be0df528f64333b610a7f1df81e585d655ea913397c3934a072048ae81fe31a8",
   "pins" : [
+    {
+      "identity" : "downloadkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/DownloadKit",
+      "state" : {
+        "revision" : "8e483091ddb445692b4aa346f9a5f59baef2b6bc",
+        "version" : "0.4.0"
+      }
+    },
     {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",

@@ -1,4 +1,4 @@
-import CryptoKit
+import DownloadKit
 import Foundation
 
 // Flash and repair for Pixel phones. Same rules and steps as the Windows/Linux app (Services/Flasher.cs).
@@ -163,9 +163,8 @@ enum PixelImages {
     @MainActor static func list(_ codename: String) async -> [PixelImage] {
         var found: [PixelImage] = []
         for page in Catalog.imagePages {
-            var req = URLRequest(url: page.url, timeoutInterval: 40)
-            req.setValue(acceptedTerms, forHTTPHeaderField: "Cookie")
-            guard let (data, _) = try? await URLSession.shared.data(for: req) else { continue }
+            let options = DownloadOptions(headers: ["Cookie": acceptedTerms], timeout: 40)
+            guard let data = try? await Download.data(from: page.url, options: options) else { continue }
             found += parse(String(decoding: data, as: UTF8.self), codename: codename, isOta: page.isOta, isBeta: page.isBeta, betaName: page.name)
         }
         var seen = Set<URL>()
@@ -213,67 +212,31 @@ enum PixelImages {
     }
 
     static func size(_ image: PixelImage) async -> Int64 {
-        var req = URLRequest(url: image.url)
-        req.httpMethod = "HEAD"
-        guard let (_, resp) = try? await URLSession.shared.data(for: req) else { return 0 }
-        return resp.expectedContentLength
+        await Download.contentLength(of: image.url) ?? 0
     }
 
     struct ChecksumError: Error {}
 
-    /// Download the image, resuming a partial download, and check its SHA-256 against Google's.
-    /// A file that doesn't match is deleted. Progress is 0 to 1.
+    /// Download the image, resuming a partial download (or using parallel connections for a fresh one),
+    /// and check its SHA-256 against Google's. A file that doesn't match is deleted. Progress is 0 to 1.
     static func download(_ image: PixelImage, progress: @escaping @MainActor (Double) -> Void) async throws -> URL {
-        let fm = FileManager.default
-        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         let dest = localURL(image)
-        if fm.fileExists(atPath: dest.path) { return dest }
-        let part = dest.appendingPathExtension("part")
-        var have = (try? fm.attributesOfItem(atPath: part.path)[.size] as? Int64) ?? 0
-        var req = URLRequest(url: image.url)
-        if have > 0 { req.setValue("bytes=\(have)-", forHTTPHeaderField: "Range") }
-        let (bytes, resp) = try await URLSession.shared.bytes(for: req)
-        if (resp as? HTTPURLResponse)?.statusCode != 206 { have = 0 }
-        let total = have + max(0, resp.expectedContentLength)
-        if have == 0 { fm.createFile(atPath: part.path, contents: nil) }
-        let out = try FileHandle(forWritingTo: part)
-        defer { try? out.close() }
-        if have > 0 { try out.seekToEnd() } else { try out.truncate(atOffset: 0) }
-        var buffer = Data(capacity: 1 << 20)
-        var read = have
-        var last = Date.distantPast
-        for try await byte in bytes {
-            buffer.append(byte)
-            if buffer.count >= 1 << 20 {
-                try out.write(contentsOf: buffer)
-                read += Int64(buffer.count)
-                buffer.removeAll(keepingCapacity: true)
-                if total > 0, Date().timeIntervalSince(last) > 0.3 {
-                    last = Date()
-                    let p = 0.95 * Double(read) / Double(total)
-                    await progress(p)
-                }
+        let options = DownloadOptions(retry: .patient, keepsPartialFile: true, connections: 4)
+        do {
+            try await Download.file(image.url, to: dest, sha256: image.sha256, options: options) { p in
+                let fraction = p.fraction ?? 0
+                Task { @MainActor in progress(fraction) }
             }
-        }
-        try out.write(contentsOf: buffer)
-        try out.close()
-        guard try await matches(part, image.sha256) else {
-            try? fm.removeItem(at: part)
+            await progress(1)
+            return dest
+        } catch DownloadError.checksumMismatch {
             throw ChecksumError()
         }
-        try? fm.removeItem(at: dest)
-        try fm.moveItem(at: part, to: dest)
-        await progress(1)
-        return dest
     }
 
     static func matches(_ file: URL, _ sha256: String) async throws -> Bool {
         try await Task.detached {
-            let h = try FileHandle(forReadingFrom: file)
-            defer { try? h.close() }
-            var hasher = SHA256()
-            while let chunk = try h.read(upToCount: 8 << 20), !chunk.isEmpty { hasher.update(data: chunk) }
-            return hasher.finalize().map { String(format: "%02x", $0) }.joined() == sha256.lowercased()
+            try SHA256Hex.matches(SHA256Hex.ofFile(file), sha256)
         }.value
     }
 }
