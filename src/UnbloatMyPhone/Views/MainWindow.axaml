@@ -105,7 +105,7 @@
             </Border>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="UnbloatMyPhone" FontWeight="SemiBold" FontSize="15" />
-              <TextBlock Text="Android phones · Google Pixel" Classes="faint" FontSize="11" />
+              <TextBlock Text="{l:T App_Subtitle}" Classes="faint" FontSize="11" />
             </StackPanel>
           </StackPanel>
 

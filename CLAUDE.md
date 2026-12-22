@@ -14,7 +14,8 @@ Shared rules for how every project is laid out and named:
 - `windows/` and `linux/` package the C# app for each system, into their `build/` folders.
 - `shared/catalog.json` the list of apps, used by both apps and fetched live from `main`: raise its `version` with each change.
 - `helper/` the Java helper run on the phone; `ump-helper.dex` is committed (building it needs the Android SDK).
-- `tools/` screenshots, string generators, test programs.
+- `tools/` screenshots, string generators, test programs. `tools/snap.sh` takes the Mac app's pages (light and dark, a made-up device) after `macos/build-app.sh`.
+- The Mac app uses my kits: AppShellKit (updates, language), ProcessKit (adb, fastboot), ArchiveKit, DownloadKit, AppTestKit.
 
 ## Build and check
 

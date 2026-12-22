@@ -11,6 +11,7 @@ struct WelcomeView: View {
                 feature("arrow.uturn.backward.circle", L("Welcome_F2Title"), L("Welcome_F2Text"))
                 feature("checklist", L("Welcome_F3Title"), L("Welcome_F3Text"))
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             Card(title: L("Welcome_PrepTitle"), systemImage: "iphone") {
                 ForEach(1...4, id: \.self) { i in
@@ -57,7 +58,7 @@ struct WelcomeView: View {
                 Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(6)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }

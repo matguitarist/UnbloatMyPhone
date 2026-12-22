@@ -35,7 +35,8 @@ public sealed class PhoneDevice
     {
         get
         {
-            var maker = string.IsNullOrWhiteSpace(Manufacturer) ? Brand : Manufacturer;
+            // The brand on the box: Redmi rather than Xiaomi, Nokia rather than HMD Global.
+            var maker = string.IsNullOrWhiteSpace(Brand) ? Manufacturer : Brand;
             if (maker.Length > 0) maker = char.ToUpperInvariant(maker[0]) + maker[1..];
             return Model.StartsWith(maker, StringComparison.OrdinalIgnoreCase) || maker.Length == 0
                 ? Model

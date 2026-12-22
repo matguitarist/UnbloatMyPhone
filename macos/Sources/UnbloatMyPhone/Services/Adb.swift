@@ -1,5 +1,8 @@
+import AppTestKit
+import ArchiveKit
 import DownloadKit
 import Foundation
+import ProcessKit
 
 /// One line of "adb devices -l". State is device, unauthorized or offline.
 struct AdbDevice: Sendable, Hashable { let serial: String; let state: String; let model: String }
@@ -17,7 +20,7 @@ struct AdbResult: Sendable {
 
 /// Where the app keeps adb, backups and settings. Same folder the Windows/Linux app uses on a Mac.
 enum AppPaths {
-    static let dataDir: URL = FileManager.default
+    static let dataDir: URL = TestRun.store()?.deletingLastPathComponent() ?? FileManager.default
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("UnbloatMyPhone", isDirectory: true)
     static var backupDir: URL { dataDir.appendingPathComponent("backups", isDirectory: true) }
@@ -51,9 +54,7 @@ final class Adb: @unchecked Sendable {
 
         let fm = FileManager.default
         try? fm.removeItem(at: tmp)
-        try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
-        let unzip = try await Shell.run("/usr/bin/ditto", ["-x", "-k", zip.path, tmp.path], timeout: 120)
-        guard unzip.ok else { throw AppError.message(unzip.all) }
+        try await AnyArchive.unpack(zip, into: tmp)
         try? fm.removeItem(at: toolsDir)
         try fm.moveItem(at: tmp.appendingPathComponent("platform-tools"), to: toolsDir)
         try? fm.removeItem(at: tmp)
@@ -69,12 +70,12 @@ final class Adb: @unchecked Sendable {
             return true
         }
         guard needed else { return }
-        _ = try? await Shell.run(adbURL.path, ["start-server"], timeout: 30, capture: false)
+        _ = try? await Tool.run(adbURL.path, ["start-server"], timeout: 30, capture: false)
     }
 
     func run(_ args: [String], timeout: TimeInterval = 20) async -> AdbResult {
         await startServerIfNeeded()
-        do { return try await Shell.run(adbURL.path, args, timeout: timeout) }
+        do { return try await Tool.run(adbURL.path, args, timeout: timeout) }
         catch { return AdbResult(exitCode: -1, output: "", error: error.localizedDescription) }
     }
 
@@ -137,73 +138,13 @@ final class Adb: @unchecked Sendable {
 
     func killServer() {
         guard isInstalled, lock.withLock({ serverStarted }) else { return }
-        let p = Process()
-        p.executableURL = adbURL
-        p.arguments = ["kill-server"]
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        try? p.run()
-        p.waitUntilExit()
+        _ = try? Shell.runSync(adbURL.path, ["kill-server"], timeout: .seconds(5))
     }
 }
 
 enum AppError: LocalizedError {
     case message(String)
     var errorDescription: String? { if case .message(let m) = self { return m }; return nil }
-}
-
-/// Runs a program and collects its output, killing it after a timeout.
-enum Shell {
-    static func run(_ path: String, _ args: [String], timeout: TimeInterval, capture: Bool = true) async throws -> AdbResult {
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<AdbResult, Error>) in
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: path)
-            p.arguments = args
-            let out = Pipe(), err = Pipe()
-            let outBuf = Buffer(), errBuf = Buffer()
-            if capture {
-                p.standardOutput = out
-                p.standardError = err
-                out.fileHandleForReading.readabilityHandler = { h in outBuf.append(h.availableData) }
-                err.fileHandleForReading.readabilityHandler = { h in errBuf.append(h.availableData) }
-            } else {
-                p.standardOutput = FileHandle.nullDevice
-                p.standardError = FileHandle.nullDevice
-            }
-            let once = Once()
-            p.terminationHandler = { proc in
-                out.fileHandleForReading.readabilityHandler = nil
-                err.fileHandleForReading.readabilityHandler = nil
-                if capture {
-                    outBuf.append(out.fileHandleForReading.readDataToEndOfFile())
-                    errBuf.append(err.fileHandleForReading.readDataToEndOfFile())
-                }
-                once.run {
-                    cont.resume(returning: AdbResult(exitCode: proc.terminationStatus,
-                                                     output: outBuf.string, error: errBuf.string))
-                }
-            }
-            do { try p.run() } catch {
-                once.run { cont.resume(throwing: error) }
-                return
-            }
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                guard p.isRunning else { return }
-                p.terminate()
-                once.run { cont.resume(returning: AdbResult(exitCode: -1, output: "", error: "timeout")) }
-            }
-        }
-    }
-
-    final class Buffer: @unchecked Sendable {
-        private var data = Data()
-        private let lock = NSLock()
-        func append(_ d: Data) { lock.withLock { data.append(d) } }
-        var bytes: Data { lock.withLock { data } }
-        var string: String {
-            lock.withLock { String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r", with: "") }
-        }
-    }
 }
 
 /// Runs a closure at most once, from any thread.

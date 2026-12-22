@@ -32,6 +32,8 @@ cp "$BIN_DIR/UnbloatMyPhone" "$APP/Contents/MacOS/UnbloatMyPhone"
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/UnbloatMyPhone"
 ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 cp -R Resources/en.lproj Resources/fr.lproj Resources/AppIcon.icns Resources/Assets.car "$APP/Contents/Resources/"
+# The kits' own words (updates, language).
+for bundle in "$BIN_DIR"/*.bundle; do cp -R "$bundle" "$APP/Contents/Resources/"; done
 cp ../shared/catalog.json "$APP/Contents/Resources/catalog.json"
 cp ../helper/ump-helper.dex "$APP/Contents/Resources/ump-helper.dex"
 sed "s/__VERSION__/$VERSION/g" Info.plist > "$APP/Contents/Info.plist"

@@ -71,6 +71,19 @@ ChooseViewModel Choose(MainViewModel m)
 }
 Shot("choose-dark-en", ThemeVariant.Dark, "en", Choose, 1500);
 Shot("choose-dark-fr", ThemeVariant.Dark, "fr", Choose, 1500);
+Shot("choose-search-dark-fr", ThemeVariant.Dark, "fr", m =>
+{
+    var c = Choose(m);
+    c.Search = "TRACAGE systeme"; // no accents, any case
+    if (c.NothingMatches) throw new Exception("the search finds nothing");
+    return c;
+});
+Shot("choose-folded-dark-en", ThemeVariant.Dark, "en", m =>
+{
+    var c = Choose(m);
+    foreach (var g in c.Groups) g.IsOpen = false;
+    return c;
+}, 1000);
 
 Shot("apply-dark-en", ThemeVariant.Dark, "en", m =>
 {

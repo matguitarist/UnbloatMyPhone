@@ -1,6 +1,33 @@
 {
-  "originHash" : "be0df528f64333b610a7f1df81e585d655ea913397c3934a072048ae81fe31a8",
+  "originHash" : "cdf70d99ddd284685ede0461728c08bb821e191540ed1a382c8b2397ed461c7d",
   "pins" : [
+    {
+      "identity" : "appshellkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/AppShellKit",
+      "state" : {
+        "revision" : "1b4dcd1cb148b47db57a4cf4171b7f2e3d5afe90",
+        "version" : "0.4.1"
+      }
+    },
+    {
+      "identity" : "apptestkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/AppTestKit",
+      "state" : {
+        "revision" : "eab635b3aac76ff594bcbc032ecdbe67aeb08093",
+        "version" : "0.3.1"
+      }
+    },
+    {
+      "identity" : "archivekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/ArchiveKit",
+      "state" : {
+        "revision" : "86634541025c50c3adad62c9235aa131f6c622c5",
+        "version" : "0.3.2"
+      }
+    },
     {
       "identity" : "downloadkit",
       "kind" : "remoteSourceControl",
@@ -11,12 +38,21 @@
       }
     },
     {
+      "identity" : "processkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/ProcessKit",
+      "state" : {
+        "revision" : "711622ae1c11a9cc3ff00bdaa682aec99fe8ec51",
+        "version" : "0.4.0"
+      }
+    },
+    {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",
       "state" : {
-        "revision" : "eef1a539a373c1f1a320624b1130fc5de7b2e100",
-        "version" : "2.10.0"
+        "revision" : "bef2743ccad93e1c04e70c44cd80252d90d2637f",
+        "version" : "2.11.0"
       }
     }
   ],

@@ -7,69 +7,6 @@ extension Adb {
     var fastbootURL: URL { toolsDir.appendingPathComponent("fastboot") }
 }
 
-extension Shell {
-    /// Run a long job (flashing, sideload), passing each line of output as it comes. Progress lines end
-    /// in "\r", so those count as lines too.
-    static func stream(_ path: String, _ args: [String], timeout: TimeInterval, onLine: @escaping @Sendable (String) -> Void) async -> AdbResult {
-        await withCheckedContinuation { (cont: CheckedContinuation<AdbResult, Never>) in
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: path)
-            p.arguments = args
-            let out = Pipe(), err = Pipe()
-            let all = Buffer()
-            final class Lines: @unchecked Sendable {
-                private var pending = Data()
-                private let lock = NSLock()
-                func feed(_ d: Data, _ emit: (String) -> Void) {
-                    let lines: [String] = lock.withLock {
-                        pending.append(d)
-                        var found: [String] = []
-                        while let i = pending.firstIndex(where: { $0 == 10 || $0 == 13 }) {
-                            let line = String(decoding: pending[pending.startIndex..<i], as: UTF8.self)
-                            pending.removeSubrange(pending.startIndex...i)
-                            if !line.isEmpty { found.append(line) }
-                        }
-                        return found
-                    }
-                    lines.forEach(emit)
-                }
-                func flush(_ emit: (String) -> Void) {
-                    let rest: String = lock.withLock { defer { pending = Data() }; return String(decoding: pending, as: UTF8.self) }
-                    if !rest.isEmpty { emit(rest) }
-                }
-            }
-            let outLines = Lines(), errLines = Lines()
-            let emit: @Sendable (String) -> Void = { line in
-                all.append(Data((line + "\n").utf8))
-                onLine(line)
-            }
-            p.standardOutput = out
-            p.standardError = err
-            out.fileHandleForReading.readabilityHandler = { h in outLines.feed(h.availableData, emit) }
-            err.fileHandleForReading.readabilityHandler = { h in errLines.feed(h.availableData, emit) }
-            let once = Once()
-            p.terminationHandler = { proc in
-                out.fileHandleForReading.readabilityHandler = nil
-                err.fileHandleForReading.readabilityHandler = nil
-                outLines.feed(out.fileHandleForReading.readDataToEndOfFile(), emit)
-                errLines.feed(err.fileHandleForReading.readDataToEndOfFile(), emit)
-                outLines.flush(emit)
-                errLines.flush(emit)
-                once.run { cont.resume(returning: AdbResult(exitCode: proc.terminationStatus, output: all.string, error: "")) }
-            }
-            do { try p.run() } catch {
-                once.run { cont.resume(returning: AdbResult(exitCode: -1, output: "", error: error.localizedDescription)) }
-                return
-            }
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                guard p.isRunning else { return }
-                p.terminate()
-                once.run { cont.resume(returning: AdbResult(exitCode: -1, output: all.string, error: "timeout")) }
-            }
-        }
-    }
-}
-
 // MARK: - Bootloader mode
 
 /// What a phone in bootloader mode says about itself ("fastboot getvar all").
@@ -88,7 +25,7 @@ enum Fastboot {
     static func run(_ args: [String], timeout: TimeInterval = 15, onLine: @escaping @Sendable (String) -> Void = { _ in }) async -> AdbResult {
         let path = Adb.shared.fastbootURL.path
         guard FileManager.default.isExecutableFile(atPath: path) else { return AdbResult(exitCode: -1, output: "", error: "fastboot missing") }
-        return await Shell.stream(path, args, timeout: timeout, onLine: onLine)
+        return await Tool.stream(path, args, timeout: timeout, onLine: onLine)
     }
 
     /// Serial numbers of the phones in bootloader mode or fastbootd.
@@ -308,7 +245,7 @@ struct FlashError: Error {
     struct OtaInfo { var devices: [String]; var build: String }
 
     static func otaMetadata(_ zip: URL) async -> OtaInfo? {
-        let r = (try? await Shell.run("/usr/bin/unzip", ["-p", zip.path, "META-INF/com/android/metadata"], timeout: 60)) ?? AdbResult(exitCode: -1, output: "", error: "")
+        let r = (try? await Tool.run("/usr/bin/unzip", ["-p", zip.path, "META-INF/com/android/metadata"], timeout: 60)) ?? AdbResult(exitCode: -1, output: "", error: "")
         guard r.exitCode == 0 else { return nil }
         var meta: [String: String] = [:]
         for line in r.output.split(separator: "\n") {
@@ -373,7 +310,7 @@ struct FlashError: Error {
         log.progress(0)
         final class Sent: @unchecked Sendable { var percent = 0 }
         let sent = Sent()
-        let r = await Shell.stream(adb.adbURL.path, ["-s", serialNo, "sideload", zip.path], timeout: 90 * 60) { line in
+        let r = await Tool.stream(adb.adbURL.path, ["-s", serialNo, "sideload", zip.path], timeout: 90 * 60) { line in
             if let m = line.firstMatch(of: #/\(~?(\d+)%\)/#), let p = Int(m.output.1) {
                 sent.percent = p
                 Task { @MainActor in log.progress(Double(p) / 100) }
@@ -406,10 +343,10 @@ struct FlashError: Error {
     /// The steps of the zip's flash-all.sh, so each Pixel gets exactly what Google's script does.
     /// Anything the app doesn't know how to do safely stops it before it starts.
     static func readScript(_ zip: URL) async throws -> (steps: [ScriptStep], entries: [String]) {
-        let list = (try? await Shell.run("/usr/bin/unzip", ["-Z1", zip.path], timeout: 120))?.output ?? ""
+        let list = (try? await Tool.run("/usr/bin/unzip", ["-Z1", zip.path], timeout: 120))?.output ?? ""
         let entries = list.split(separator: "\n").map(String.init)
         guard let script = entries.first(where: { $0 == "flash-all.sh" || $0.hasSuffix("/flash-all.sh") }),
-              let text = try? await Shell.run("/usr/bin/unzip", ["-p", zip.path, script], timeout: 60).output
+              let text = try? await Tool.run("/usr/bin/unzip", ["-p", zip.path, script], timeout: 60).output
         else { throw FlashError("Flash_ErrNotFactory") }
         var steps: [ScriptStep] = []
         for raw in text.split(separator: "\n") {
@@ -453,7 +390,7 @@ struct FlashError: Error {
         let (steps, entries) = try await readScript(zip)
         for file in Set(steps.map(\.file).filter { !$0.isEmpty }) {
             guard let entry = entries.first(where: { $0 == file || $0.hasSuffix("/" + file) }) else { throw FlashError("Flash_ErrMissingFile", file) }
-            let r = try await Shell.run("/usr/bin/unzip", ["-o", "-j", zip.path, entry, "-d", work.path], timeout: 1800)
+            let r = try await Tool.run("/usr/bin/unzip", ["-o", "-j", zip.path, entry, "-d", work.path], timeout: 1800)
             guard r.exitCode == 0 else { throw FlashError("Flash_ErrMissingFile", file) }
         }
 

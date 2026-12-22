@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/matguitarist/UnbloatMyPhone?label=t%C3%A9l%C3%A9charger"></a>
-  <img alt="Téléphones Android" src="https://img.shields.io/badge/T%C3%A9l%C3%A9phones%20Android%20%C2%B7%20Google%20Pixel-green">
+  <img alt="Téléphones Android" src="https://img.shields.io/badge/T%C3%A9l%C3%A9phones%20Android-green">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-blue">
   <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/github/license/matguitarist/UnbloatMyPhone"></a>
   <br><sub>Le petit frère pour téléphones d'<a href="https://github.com/matguitarist/UnbloatMyTV">UnbloatMyTV</a>.</sub>
@@ -18,7 +18,7 @@
 
 ![Choisir ce qu'il faut désactiver](docs/choose-dark-fr.png)
 
-> **Version préliminaire.** Optimisée d'abord pour les Google Pixel, avec une première série d'entrées Samsung. Voir
+> **Version préliminaire.** Testée sur des téléphones Google Pixel et Samsung ; la liste connaît aussi les applications de la plupart des autres marques. Voir
 > [Téléphones pris en charge](#téléphones-pris-en-charge).
 
 ## En quatre étapes
@@ -105,6 +105,7 @@ Les captures montrent un téléphone et des applications fictifs.
 |---|---|
 | **Google Pixel** | La liste complète, testée sur un Pixel 7 Pro et un Pixel 10 Pro XL sous Android 17, profils professionnels compris. |
 | **Samsung Galaxy** | Une première série d'applications Samsung et de composants à garder, testée sur un Galaxy A15 5G sous Android 15, plus des entrées issues de l'analyse d'un Galaxy Z Flip3. D'autres modèles Galaxy peuvent avoir des applications que la liste ne connaît pas encore. |
+| **Xiaomi, Redmi, POCO, OnePlus, OPPO, realme, Motorola, vivo, iQOO, Huawei, HONOR, Tecno, Infinix, ASUS, Sony, Nokia, Nothing, TCL, nubia, LG…** | Le pistage, les publicités, les démos de magasin et les applications du fabricant les plus courants, et les composants à garder. Rédigé à partir de listes publiques de paquets et pas encore testé sur ces téléphones : dites-nous ce que vous constatez. |
 | **Autres téléphones Android** | Les composants Android et Google. Les applications que la liste ne connaît pas sont affichées, et **Les proposer sur GitHub** aide à les ajouter pour tout le monde. |
 
 ## Comment elle reste sûre

@@ -34,6 +34,8 @@ public abstract partial class Tweak : ObservableObject
 
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private TweakOption? _selectedOption;
+    /// <summary>False while a search hides it.</summary>
+    [ObservableProperty] private bool _isShown = true;
 
     public string Title => TitleText.ToString();
     public string Description => DescriptionText.ToString();

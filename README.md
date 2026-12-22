@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/matguitarist/UnbloatMyPhone?label=download"></a>
-  <img alt="Android phones" src="https://img.shields.io/badge/Android%20phones%20%C2%B7%20Google%20Pixel-green">
+  <img alt="Android phones" src="https://img.shields.io/badge/Android%20phones-green">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-blue">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/matguitarist/UnbloatMyPhone"></a>
   <br><sub>The phone sibling of <a href="https://github.com/matguitarist/UnbloatMyTV">UnbloatMyTV</a>.</sub>
@@ -18,7 +18,7 @@
 
 ![Choosing what to turn off](docs/choose-dark-en.png)
 
-> **Early version.** Tuned for Google Pixel phones first, with a first set of Samsung entries. See [Supported phones](#supported-phones).
+> **Early version.** Tested on Google Pixel and Samsung phones; the list also knows the apps of most other brands. See [Supported phones](#supported-phones).
 
 ## In four steps
 
@@ -96,6 +96,7 @@ The screenshots use a made-up phone and made-up apps.
 |---|---|
 | **Google Pixel** | The full list, tested on a Pixel 7 Pro and a Pixel 10 Pro XL on Android 17, work profiles included. |
 | **Samsung Galaxy** | A first set of Samsung apps and parts that must be kept, tested on a Galaxy A15 5G on Android 15, plus entries from a scan of a Galaxy Z Flip3. Other Galaxy models may have apps the list doesn't know yet. |
+| **Xiaomi, Redmi, POCO, OnePlus, OPPO, realme, Motorola, vivo, iQOO, Huawei, HONOR, Tecno, Infinix, ASUS, Sony, Nokia, Nothing, TCL, nubia, LG…** | The usual tracking, ads, shop demos and maker's apps, and the parts that must be kept. Written from public package lists and not yet tested on these phones, so tell us what you find. |
 | **Other Android phones** | The Android and Google parts. Apps the list doesn't know are shown, and **Suggest them on GitHub** helps add them for everyone. |
 
 ## How it stays safe

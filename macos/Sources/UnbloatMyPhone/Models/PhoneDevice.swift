@@ -28,7 +28,8 @@ struct PhoneDevice: Sendable {
     func isInstalled(_ pkg: String) -> Bool { enabled.contains(pkg) || disabled.contains(pkg) }
 
     var displayName: String {
-        var maker = manufacturer.trimmingCharacters(in: .whitespaces).isEmpty ? brand : manufacturer
+        // The brand on the box: Redmi rather than Xiaomi, Nokia rather than HMD Global.
+        var maker = brand.trimmingCharacters(in: .whitespaces).isEmpty ? manufacturer : brand
         if let first = maker.first { maker = first.uppercased() + maker.dropFirst() }
         return maker.isEmpty || model.lowercased().hasPrefix(maker.lowercased()) ? model : "\(maker) \(model)"
     }
