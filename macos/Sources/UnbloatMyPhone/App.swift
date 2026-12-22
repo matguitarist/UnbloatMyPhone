@@ -13,7 +13,7 @@ struct UnbloatMyPhoneApp: App {
                 .environment(model)
                 .frame(minWidth: 860, minHeight: 600)
                 .task {
-                    updater.isBusy = { [model] in model.isBusy }
+                    updater.isBusy = { [model] in model.isBusy || model.flash?.isRunning == true }
                     if Snapshot.run(model) { return }
                     await Catalog.refreshFromGitHub()
                 }
